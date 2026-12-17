@@ -1,167 +1,166 @@
 <!DOCTYPE html>
 
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SBOM Validator - SPDX &amp; CycloneDX</title>
-    <link rel="stylesheet" href="css/styles.css?v=20261026-compact-overrides">
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>SBOM Validator</h1>
-            <p>Validate SPDX (2.2, 2.3) and CycloneDX (1.4–1.7) SBOM files</p>
-            <p> <span id="appVersion" style="font-size:0.85em;opacity:0.8;">v0.0.0-dev</span></p>
-        </div>
+    <html lang="en">
+        <head>
+        <meta charset="utf-8"/>
+        <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+        <title>SBOM Validator - SPDX &amp; CycloneDX</title>
+        <link href="css/styles.css?v=workspace-1" rel="stylesheet"/>
+        </head>
+            <body>
+                <div class="container">
+                    <div class="header workspace-header">
+                        <div class="brand">
+                            <h1>SBOM Validator</h1>
+                            <p>Validate SPDX ( 2.2, 2.3 ) and CycloneDX ( 1.4 - 1.7 ) SBOM files</p>
+                        </div>
 
-        <div class="content">
-            <div class="upload-grid">
-                <div class="schema-upload-section upload-card">
-                    <h3>Schema File</h3>
-                    <p class="upload-help">Upload or SPDX schema or CycloneDX schema (JSON/XSD).</p>
-                    <div class="upload-actions">
-                        <input type="file" id="schemaInput" accept=".json,.xsd" style="display: none;" />
-                        <button class="schema-btn" onclick="document.getElementById('schemaInput').click()">
-                            Upload Schema
-                        </button>
-                        <button class="schema-btn manual-mapping-start-btn" id="startManualMappingButton" type="button">
-                            Start Manual Mapping
-                        </button>
-                        <span id="schemaStatus" class="schema-status schema-missing">X Not Loaded</span>
+                <div class="header-notes">
+                            <p>
+                                <span id="appVersion">v0.0.0-dev</span>
+                            </p>
+                        </div>
                     </div>
-                    <p id="schemaFileName" class="uploaded-file-name"></p>
-                </div>
 
-                <div class="schema-upload-section upload-card">
-                    <h3>License Reference File</h3>
-                    <p class="upload-help">Upload JSON list with licTypeName, spdxId, category, and LicenseText.</p>
-                    <div class="upload-actions">
-                        <input type="file" id="licenseRefInput" accept=".json" style="display: none;" />
-                        <button class="schema-btn" onclick="document.getElementById('licenseRefInput').click()">
-                            Upload Reference
-                        </button>
-                        <span id="licenseRefStatus" class="schema-status schema-missing">X Not Loaded</span>
+                <div class="content">
+                <aside aria-label="Validation setup" class="setup-pane">
+                    <h2 class="section-heading">
+                        Input files
+                    </h2>
+
+                    <div class="upload-grid">
+                        <div class="schema-upload-section upload-card">
+                            <h3>Schema File</h3>
+                                <p class="upload-help">Upload SPDX schema or CycloneDX (JSON/XSD) schema.</p>
+
+                            <div class="upload-actions">
+                                <input accept=".json,.xsd" id="schemaInput" type="file"/>
+                                    <button class="schema-btn" onclick="document.getElementById('schemaInput').click()">
+                                            Upload Schema
+                                    </button>
+                                    <button class="schema-btn manual-mapping-start-btn" id="startManualMappingButton" type="button">
+                                            Start Manual Mapping
+                                    </button>
+                                    <span class="schema-status schema-missing" id="schemaStatus">x Not Loaded</span>
+                            </div>
+                            <p class="uploaded-file-name" id="schemaFileName"></p>
+                        </div>
+                        <div class="schema-upload-section upload-card">
+                            <h3>License Reference File</h3>
+                            <p class="upload-help">Upload JSON list with licTypeName, spdxId, category, and LicenseText.</p>
+                            <div class="upload-actions">
+                                <input accept=".json" id="licenseRefInput" type="file"/>
+                                    <button class="schema-btn" onclick="document.getElementById('licenseRefInput').click()">
+                                            Upload Reference
+                                    </button>
+                                    <span class="schema-status schema-missing" id="licenseRefStatus">x Not Loaded</span>
+                            </div>
+                            <p class="uploaded-file-name" id="licenseRefFileName"></p>
+                        </div>
+                        <div class="upload-section upload-card" id="uploadSection">
+                            <h2>SBOM File</h2>
+                            <p class="upload-help">Drag and drop or browse for SPDX JSON or CycloneDX JSON/XML.</p>
+                            <div class="file-input-wrapper">
+                                <input accept=".json,.xml" id="fileInput" type="file"/>
+                                <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                                            Choose File
+                                </button>
+                            </div>
+                            <p class="uploaded-file-name" id="fileName"></p>
+                        </div>
                     </div>
-                    <p id="licenseRefFileName" class="uploaded-file-name"></p>
-                </div>
+                    <h2 class="section-heading">Validation settings</h2><div class="options">
 
-                <div class="upload-section upload-card" id="uploadSection">
-                    <h2>SBOM File</h2>
-                    <p class="upload-help">Drag and drop or browse for SPDX JSON or CycloneDX JSON/XML.</p>
-                    <div class="file-input-wrapper">
-                        <input type="file" id="fileInput" accept=".json,.xml" />
-                        <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
-                            Choose File
-                        </button>
+                    <div class="mode-list">
+                        <label>
+                            Validation Mode:
+                        </label>
+
+                        <label>
+                            <input checked="" id="validationModeStandard" name="validationMode" type="radio" value="standard"/> Standard Software (Name, Version, Licenses, Copyright required)
+                        </label>
+
+                        <label>
+                            <input id="validationModeStandardInternal" name="validationMode" type="radio" value="standard-internal"/> Standard Software Internal (Name, Version, Licenses required)
+                        </label>
+
+                        <label>
+                            <input id="validationModeTooldownload" name="validationMode" type="radio" value="tooldownload"/> Tooldownload (editing + export) 
+                        </label>
+
+                        <label>
+                            <input id="validationModeInternal" name="validationMode" type="radio" value="internal"/> Internal Development (PURL required)
+                        </label>
                     </div>
-                    <p id="fileName" class="uploaded-file-name"></p>
-                </div>
-            </div>
 
-            <div id="manualMappingPanel" class="manual-mapping-panel" style="display:none;">
-                <div class="manual-mapping-header">
-                    <div>
-                        <h3>Manual JSON Field Mapping</h3>
-                        <p>Enter dot paths using <strong>[]</strong> for the repeated component array, for example <code>components[].name</code>.</p>
-                        <p>The first repeated array in the first mapping determines the component records. Mappings are kept for this browser session only.</p>
-                    </div>
-                    <button type="button" class="manual-mapping-close" onclick="closeManualMappingPanel()" aria-label="Close manual mapping">&times;</button>
-                </div>
-                <div id="manualMappingFields" class="manual-mapping-fields"></div>
-                <div class="manual-mapping-actions">
-                    <button type="button" class="schema-btn" onclick="validateManualMappedComponents(currentSbomData, currentFileName)">Validate Mapped SBOM</button>
-                    <button type="button" class="schema-btn manual-mapping-cancel" onclick="closeManualMappingPanel()">Cancel</button>
-                </div>
-            </div>
-
-            <div class="options">
-                <h3 style="margin-bottom: 15px; color: var(--color-grey-1000);">Validation Options</h3>
-                <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: var(--font-weight-bold);">Validation Mode:</label>
-                    <label style="margin-right: 20px;">
-                        <input type="radio" name="validationMode" id="validationModeStandard" value="standard" checked />
-                        Standard Software (Name, Version, Licenses, Copyright required)
-                    </label>
-                    <label style="margin-right: 20px;">
-                        <input type="radio" name="validationMode" id="validationModeStandardInternal" value="standard-internal" />
-                        Standard Software Internal (Name, Version, Licenses required)
-                    </label>
-                    <label style="margin-right: 20px;">
-                        <input type="radio" name="validationMode" id="validationModeTooldownload" value="tooldownload" />
-                        Tooldownload (editing + AI enrichment)
-                    </label>
                     <label>
-                        <input type="radio" name="validationMode" id="validationModeInternal" value="internal" />
-                        Internal Development (PURL required)
+                        <input checked="" id="includeMetadataComponent" type="checkbox"/> Include Metadata Component (Main Component)
                     </label>
-                </div>
-                <label>
-                    <input type="checkbox" id="includeMetadataComponent" checked />
-                    Include Metadata Component (Main Component)
-                </label>
-                <label>
-                    <input type="checkbox" id="includeMetadataTools" />
-                    Include Metadata Tools Components / SPDX Files
-                </label>
-                <label>
-                    <input type="checkbox" id="verboseMode" />
-                    Verbose Error Messages
-                </label>
 
-                <div id="tooldownloadPanel" class="tooldownload-panel" style="display:none;">
-                    <div class="tooldownload-panel-header">
-                        <strong>Tooldownload</strong>
-                        <span>Row editing, save/export, and AI enrichment are enabled only in this mode.</span>
-                    </div>
-                    <div class="tooldownload-actions">
-                        <button type="button" class="schema-btn" onclick="downloadEditedSbom()">Download Edited SBOM</button>
-                        <button type="button" class="schema-btn" onclick="runTooldownloadEnrichment()">Run AI Enrichment</button>
-                    </div>
-                    <div class="enrichment-config">
-                        <label style="display:block; font-weight: var(--font-weight-bold);">Notice File Search Path</label>
-                        <div class="enrichment-input-row">
-                            <input type="text" id="noticeSearchPath" class="enrichment-input" placeholder="e.g. C:\\notice-files" />
-                            <input type="file" id="noticeFileInput" webkitdirectory directory multiple style="display:none;" onchange="loadNoticeFiles(event)" />
-                            <button class="schema-btn" type="button" onclick="document.getElementById('noticeFileInput').click()">Load Notice Files</button>
-                            <span id="noticeFileStatus" class="schema-status schema-missing">X Not Loaded</span>
+                    <label>
+                        <input id="includeMetadataTools" type="checkbox"/> Include Metadata Tools Components / SPDX Files
+                    </label>
+
+                    <label>
+                        <input id="detailedMode" type="checkbox"/> Detailed Error Messages
+                    </label>
+                        <div class="tooldownload-panel" id="tooldownloadPanel" style="display:none;">
+                            <div class="tooldownload-panel-header">
+                                <strong>Tooldownload</strong>
+                                <span>Row editing and save/export are enabled only in this mode.</span>
+                            </div>
+                            <div class="tooldownload-actions">
+                                <button class="schema-btn" onclick="downloadEditedSbom()" type="button">Download Edited SBOM</button>
+                            </div>
                         </div>
-                        <div class="enrichment-input-row" style="margin-top:8px;">
-                            <label style="font-weight:var(--font-weight-bold); white-space:nowrap; margin-right:6px;">AI Token</label>
-                            <input type="password" id="azureAiToken" class="enrichment-input" placeholder="ghp_… or Azure AI key" style="flex:1;" />
-                            <select id="azureAiModel" class="schema-btn" style="min-width:130px;">
-                                <option value="gpt-4o-mini">gpt-4o-mini</option>
-                                <option value="gpt-4o">gpt-4o</option>
-                            </select>
-                            <span id="azureAiTokenStatus" class="schema-status schema-missing">X No Token</span>
-                        </div>
+                            </div>
+                            </aside><main class="work-pane"><h2 class="section-heading">Review workspace</h2>
+                                <div class="manual-mapping-panel" id="manualMappingPanel" style="display:none;">
+                                <div class="manual-mapping-header">
+                                    <div>
+                                        <h3>Manual JSON Field Mapping</h3>
+                                        <p>Enter dot paths using <strong>[]</strong> for the repeated component array, for example <code>components[].name</code>.</p>
+                                        <p>The first repeated array in the first mapping determines the component records. Mappings are kept for this browser session only.</p>
+                                    </div>
+                                    <button aria-label="Close manual mapping" class="manual-mapping-close" onclick="closeManualMappingPanel()" type="button">×</button>
+                                </div>
+                                    <div class="manual-mapping-fields" id="manualMappingFields"></div>
+                                    <div class="manual-mapping-actions">
+                                        <button class="schema-btn" onclick="validateManualMappedComponents(currentSbomData, currentFileName)" type="button">Validate Mapped SBOM</button>
+                                        <button class="schema-btn manual-mapping-cancel" onclick="closeManualMappingPanel()" type="button">Cancel</button>
+                                    </div>
+                                </div>
+                            <div class="loading" id="loading">
+                                <div class="progress-wrapper">
+                                    <p class="progress-label" id="progressLabel">Validating SBOM...</p>
+                                    <div class="progress-bar-container">
+                                        <div class="progress-bar-fill" id="progressBarFill"></div>
+                                    </div>
+                                    <p class="progress-percent" id="progressPercent">0%</p>
+                                </div>
+                            </div>
+                            <div id="results"></div>
+                            <div class="workspace-empty">
+                                <h3>No document to review</h3>
+                                <p>Load the schema and license reference, then select an SBOM file in the input panel.</p>
+                                <div class="empty-table">
+                                    <span>Component</span><span>Version</span><span>License</span><span>Status</span>
+                                </div>
+                                <p class="empty-note">Validation results will appear here.</p>
+                            </div>
+                        </main>
                     </div>
                 </div>
-            </div>
 
-            <div class="loading" id="loading">
-                <div class="progress-wrapper">
-                    <p id="progressLabel" class="progress-label">Validating SBOM...</p>
-                    <div class="progress-bar-container">
-                        <div id="progressBarFill" class="progress-bar-fill"></div>
-                    </div>
-                    <p id="progressPercent" class="progress-percent">0%</p>
-                </div>
-            </div>
-
-            <div id="results"></div>
-        </div>
-    </div>
-    <script src="js/core.js?v=consolidated1"></script>
-    <script src="js/schema.js?v=consolidated1"></script>
-    <script src="js/licenses.js?v=consolidated1"></script>
-    <script src="js/validators.js?v=consolidated1"></script>
-    <script src="js/mapping.js?v=consolidated1"></script>
-    <script src="js/results.js?v=consolidated1"></script>
-    <script src="js/editing.js?v=consolidated1"></script>
-    <script src="js/changelog.js?v=consolidated1"></script>
-    <script src="js/notice.js?v=consolidated1"></script>
-    <script src="js/ui.js?v=consolidated1"></script>
-    <script src="js/startup.js?v=consolidated1"></script>
-</body>
-</html>
+                <script src="js/core.js?v=consolidated1"></script>
+                <script src="js/schema.js?v=consolidated1"></script>
+                <script src="js/licenses.js?v=consolidated1"></script>
+                <script src="js/validators.js?v=consolidated1"></script>
+                <script src="js/mapping.js?v=consolidated1"></script>
+                <script src="js/results.js?v=consolidated1"></script>
+                <script src="js/editing.js?v=consolidated1"></script>
+                <script src="js/changelog.js?v=consolidated1"></script>
+                <script src="js/ui.js?v=consolidated1"></script>
+                <script src="js/startup.js?v=consolidated1"></script>
+            </body>
+    </html>
