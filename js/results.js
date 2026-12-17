@@ -713,7 +713,7 @@ function updateValidationModeDesc() {
         if (mode === 'standard-internal') {
             desc.textContent = 'Name, Version, Licenses required';
         } else if (mode === 'tooldownload') {
-            desc.textContent = 'Name, Version, Licenses, Copyright required + edit/save + AI enrichment';
+            desc.textContent = 'Name, Version, Licenses, Copyright required + edit/save';
         } else if (mode === 'internal') {
             desc.textContent = 'PURL required';
         } else {
@@ -726,3 +726,119 @@ function updateValidationModeDesc() {
     }
 }
 ;
+
+
+function filterTable(mode) {
+    if (mode === 'non-commercial') {
+        return filterNonCommercialComponents();
+    }
+
+    window.__activeFilterMode = mode;
+
+    const btnAll = document.getElementById('filterAll');
+    const btnInvalid = document.getElementById('filterInvalid');
+    const btnWarning = document.getElementById('filterWarning');
+    const btnValid = document.getElementById('filterValid');
+    const btnLicenses = document.getElementById('filterLicenses');
+    const btnCategory = document.getElementById('filterCategory');
+    const btnNoCategory = document.getElementById('filterNoCategory');
+    const btnInvalidIssues = document.getElementById('filterInvalidIssues');
+    const btnNonCommercial = document.getElementById('filterNonCommercial');
+
+    btnAll.className = 'filter-btn';
+    btnInvalid.className = 'filter-btn';
+    if (btnWarning) btnWarning.className = 'filter-btn';
+    btnValid.className = 'filter-btn';
+    if (btnLicenses) btnLicenses.className = 'filter-btn';
+    if (btnCategory) btnCategory.className = 'filter-btn';
+    if (btnNoCategory) btnNoCategory.className = 'filter-btn';
+    if (btnInvalidIssues) btnInvalidIssues.className = 'filter-btn';
+    if (btnNonCommercial) btnNonCommercial.className = 'filter-btn';
+
+    if (mode === 'all') {
+        btnAll.classList.add('active');
+    } else if (mode === 'invalid') {
+        btnInvalid.classList.add('active-invalid');
+    } else if (mode === 'warning') {
+        if (btnWarning) btnWarning.classList.add('active-warning');
+    } else if (mode === 'valid') {
+        btnValid.classList.add('active-valid');
+    } else if (mode === 'licenses') {
+        if (btnLicenses) btnLicenses.classList.add('active');
+    } else if (mode === 'category') {
+        if (btnCategory) btnCategory.classList.add('active');
+    } else if (mode === 'no-category') {
+        if (btnNoCategory) btnNoCategory.classList.add('active');
+    } else if (mode === 'invalid-issues') {
+        if (btnInvalidIssues) btnInvalidIssues.classList.add('active-invalid');
+    }
+
+    const table = document.getElementById('componentsTable');
+    const licenseSummaryContainer = document.getElementById('licenseSummaryContainer');
+    const categorySummaryContainer = document.getElementById('categorySummaryContainer');
+    const noCategorySummaryContainer = document.getElementById('noCategorySummaryContainer');
+    const invalidIssuesSummaryContainer = document.getElementById('invalidIssuesSummaryContainer');
+    if (!table) return;
+
+    if (mode === 'licenses') {
+        table.style.display = 'none';
+        if (licenseSummaryContainer) licenseSummaryContainer.style.display = 'block';
+        if (categorySummaryContainer) categorySummaryContainer.style.display = 'none';
+        if (noCategorySummaryContainer) noCategorySummaryContainer.style.display = 'none';
+        if (invalidIssuesSummaryContainer) invalidIssuesSummaryContainer.style.display = 'none';
+        return;
+    }
+
+    if (mode === 'category') {
+        table.style.display = 'none';
+        if (licenseSummaryContainer) licenseSummaryContainer.style.display = 'none';
+        if (categorySummaryContainer) categorySummaryContainer.style.display = 'block';
+        if (noCategorySummaryContainer) noCategorySummaryContainer.style.display = 'none';
+        if (invalidIssuesSummaryContainer) invalidIssuesSummaryContainer.style.display = 'none';
+        return;
+    }
+
+    if (mode === 'no-category') {
+        table.style.display = 'none';
+        if (licenseSummaryContainer) licenseSummaryContainer.style.display = 'none';
+        if (categorySummaryContainer) categorySummaryContainer.style.display = 'none';
+        if (noCategorySummaryContainer) noCategorySummaryContainer.style.display = 'block';
+        if (invalidIssuesSummaryContainer) invalidIssuesSummaryContainer.style.display = 'none';
+        return;
+    }
+
+    if (mode === 'invalid-issues') {
+        table.style.display = 'none';
+        if (licenseSummaryContainer) licenseSummaryContainer.style.display = 'none';
+        if (categorySummaryContainer) categorySummaryContainer.style.display = 'none';
+        if (noCategorySummaryContainer) noCategorySummaryContainer.style.display = 'none';
+        if (invalidIssuesSummaryContainer) invalidIssuesSummaryContainer.style.display = 'block';
+        return;
+    }
+
+    table.style.display = '';
+    if (licenseSummaryContainer) licenseSummaryContainer.style.display = 'none';
+    if (categorySummaryContainer) categorySummaryContainer.style.display = 'none';
+    if (noCategorySummaryContainer) noCategorySummaryContainer.style.display = 'none';
+    if (invalidIssuesSummaryContainer) invalidIssuesSummaryContainer.style.display = 'none';
+
+    const rows = table.querySelectorAll('tbody tr');
+    rows.forEach(row => {
+        const validAttr = row.getAttribute('data-valid');
+        const hasWarning = row.getAttribute('data-has-warning') === 'true';
+        if (!validAttr) {
+            row.style.display = '';
+            return;
+        }
+
+        if (mode === 'all') {
+            row.style.display = '';
+        } else if (mode === 'invalid') {
+            row.style.display = validAttr === 'invalid' ? '' : 'none';
+        } else if (mode === 'warning') {
+            row.style.display = hasWarning ? '' : 'none';
+        } else if (mode === 'valid') {
+            row.style.display = validAttr === 'valid' ? '' : 'none';
+        }
+    });
+}

@@ -2470,7 +2470,6 @@ textarea:focus-visible {
     box-shadow: none;
 }
 
-/* Static styles extracted from index.html */
 #appVersion {
     font-size: 0.85em;
     opacity: 0.8;
